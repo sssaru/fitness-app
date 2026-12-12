@@ -2,7 +2,7 @@
 
 Persönlicher Trainingsbegleiter als installierbare Web-App (PWA). Läuft offline, alle Daten bleiben lokal auf dem Gerät.
 
-**Funktionen:** Onboarding mit Kalorienanalyse · Dashboard mit Trainingsvorschlag · Trainingspläne aus der Übungsbibliothek (Sätze, Wdh., Pause, Notizen, eigene Übungen, Home-Programme) · Aktives Training mit Pausen-Timer, Aufwärmsatz, Plattenrechner, Übung tauschen und Animationen · Automatische Progression · Kraft-Rating mit 1RM · Muskel-Map mit Levels und Level-up · Wochen- und Jahresanalyse · Körperanalyse (manuelle Unique-Werte) · Planer mit To-dos · Lebensqualität (Schlaf, Schritte, Wasser, Ernährung, Stimmung) · XP & Level · Backup-Export/-Import.
+**Funktionen:** Onboarding mit Kalorienanalyse · Dashboard mit Trainingsvorschlag · Trainingspläne aus der Übungsbibliothek (Sätze, Wdh., Pause, Notizen, eigene Übungen, Home-Programme) · Aktives Training mit Pausen-Timer, Aufwärmsatz, Plattenrechner, Übung tauschen und Animationen · Automatische Progression · Kraft-Rating mit 1RM · Muskel-Map mit Levels und Level-up · Wochen- und Jahresanalyse · Körperanalyse mit allen Unique/InBody-Werten inkl. Segmenten, Bewertung, Erklärungen, Tipps und Verlaufsdiagrammen · Gesundheits-Auswertung mit gesundheitlichem Alter · Ernährungstagebuch mit Lebensmittel-Datenbank und Open-Food-Facts-Suche · Apple Health per Kurzbefehl · Planer mit To-dos · Lebensqualität (Schlaf, Schritte, Wasser, Ernährung, Stimmung) · XP & Level · Backup-Export/-Import.
 
 ## Auf dem iPhone installieren
 1. Link in **Safari** öffnen.
@@ -22,6 +22,9 @@ src/core/   reine Logik ohne Browser-Abhängigkeit – wiederverwendbar für die
   strength.js   Kraft-Rating & Muskel-Level
   analytics.js  Wochenanalyse, Vorschlag, Progression, XP, Lebensqualität, To-dos
   workout.js    Trainingsablauf
+  bodycomp.js   Körperanalyse: Felder, Bewertung, Gesundheitsauswertung
+  foods.js      Lebensmittel-Datenbank & Nährwerte
+  healthimport.js  Werte aus dem iOS-Kurzbefehl
   store.js      Zustand + austauschbarer Speicher-Adapter
 src/ui/     Oberfläche (Preact + htm, ohne Build-Schritt)
 vendor/     Preact/htm (MIT-Lizenz)

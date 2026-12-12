@@ -234,14 +234,14 @@ export function weekStreak(sessions, goal, now = new Date()) {
 // ---------- Lebensqualität ----------
 const clamp = (x) => Math.max(0, Math.min(100, Math.round(x)));
 
-export function lifeScore({ log = {}, energyTarget, protein, weekCount, weeklyGoal, stepGoal, waterGoal }) {
+export function lifeScore({ partialDay = false, log = {}, energyTarget, protein, weekCount, weeklyGoal, stepGoal, waterGoal }) {
   const f = [];
   if (log.sleep != null && log.sleep !== '') {
     const sl = Number(log.sleep);
     f.push({ key: 'sleep', name: 'Schlaf', value: sl.toFixed(1) + ' Std. · Ziel 7–9', score: clamp(sl >= 7 && sl <= 9 ? 90 + (sl - 7) * 5 : sl < 7 ? 90 - (7 - sl) * 18 : 90 - (sl - 9) * 10), w: 0.25 });
   }
   if (log.steps) f.push({ key: 'steps', name: 'Bewegung', value: fmtInt(log.steps) + ' Schritte · Ziel ' + fmtInt(stepGoal), score: clamp((log.steps / stepGoal) * 100), w: 0.2 });
-  if (log.kcal) {
+  if (log.kcal && !(partialDay && log.kcal < energyTarget * 1.05)) {
     const dev = Math.abs(log.kcal - energyTarget) / energyTarget;
     let sc = clamp(100 - dev * 250);
     if (log.protein) sc = clamp(sc * 0.6 + Math.min(100, (log.protein / protein) * 100) * 0.4);

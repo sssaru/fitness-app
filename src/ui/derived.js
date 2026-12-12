@@ -25,3 +25,17 @@ export function getStrength(s) {
 export function getLevel(s) {
   return levelInfo(totalXp(s));
 }
+
+import { dayTotals } from '../core/foods.js';
+
+/** Tageslog inkl. Ernährungstagebuch (Kalorien, Protein, Wasser aus Getränken). */
+export function dayLog(s, day) {
+  const log = { ...((s.life || {})[day] || {}) };
+  const entries = (s.food || {})[day];
+  if (entries && entries.length) {
+    const t = dayTotals(entries);
+    log.kcal = t.kcal; log.protein = t.p;
+    log.waterTotal = Math.round(((log.water || 0) + t.waterMl / 1000) * 100) / 100;
+  } else log.waterTotal = log.water || 0;
+  return log;
+}

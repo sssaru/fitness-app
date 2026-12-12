@@ -1,11 +1,11 @@
-import { html, useState, store, num, toast } from '../lib.js';
-import { Head, BodyMap, LevelUp, Empty } from '../components.js';
+import { html, useState, store, num } from '../lib.js';
+import { Head, BodyMap, LevelUp } from '../components.js';
 import { MUSCLES } from '../../core/exercises.js';
 import { LEVELS, LEVEL_SHORT, LEVEL_COLORS, LEVEL_FILLS } from '../../core/strength.js';
 import { setsByMuscle, sessionsBetween } from '../../core/analytics.js';
-import { addDays, startOfWeek, dayKey } from '../../core/dates.js';
-import { fmt, kgStr } from '../../core/calc.js';
-import { bodyweight, getEnergy, getLevels, getStrength } from '../derived.js';
+import { addDays, startOfWeek } from '../../core/dates.js';
+import { kgStr } from '../../core/calc.js';
+import { bodyweight, getLevels, getStrength } from '../derived.js';
 
 const TIPS = {
   brust: 'Bankdrücken und Schrägbank sind die Basis. Steigere das Gewicht in kleinen Schritten.',
@@ -88,62 +88,3 @@ export function Kraft() {
   </main>`;
 }
 
-const FIELDS = [['gewicht', 'Gewicht (kg)', -1], ['kfa', 'Körperfett (%)', -1], ['muskel', 'Muskelmasse (kg)', 1], ['visz', 'Viszerales Fett', -1], ['wasser', 'Körperwasser (%)', 1], ['bmr', 'Grundumsatz (kcal)', 1]];
-
-export function Koerper() {
-  const s = store.get();
-  const last = s.body[s.body.length - 1];
-  const prev = s.body[s.body.length - 2];
-  const [v, setV] = useState(() => {
-    const o = { date: dayKey() };
-    FIELDS.forEach(([k]) => { o[k] = last && last[k] != null ? last[k] : k === 'gewicht' ? s.profile.weight : ''; });
-    return o;
-  });
-  const en = getEnergy(s);
-  const save = () => {
-    const entry = { date: v.date };
-    FIELDS.forEach(([k]) => { const n = num(v[k]); if (n !== '') entry[k] = n; });
-    if (!entry.gewicht) { toast('Bitte mindestens das Gewicht eintragen.'); return; }
-    const body = [...store.get().body.filter((b) => b.date !== entry.date), entry].sort((a, b) => a.date.localeCompare(b.date));
-    store.set({ body, profile: { ...store.get().profile, weight: body[body.length - 1].gewicht } });
-    toast('Messung gespeichert · +40 XP');
-  };
-  const ref = last && last.date === v.date ? prev : last;
-  const w = Number(v.gewicht) || 0;
-  return html`<main class="screen no-tab">
-    <${Head} title="Körperanalyse" kicker=${s.profile.name} right=${html`<a class="link" href="#/einstellungen">Profil</a>`} />
-    <section class="card">
-      <div class="between"><span class="lbl">Neue Messung</span><input type="date" class="inp" style="width:auto;height:40px;font-size:14px" value=${v.date} onInput=${(e) => setV({ ...v, date: e.target.value })} /></div>
-      <p class="xs muted">Werte aus deiner Unique-Messung im Gym abtippen. Leere Felder werden ignoriert.</p>
-      <div class="grid2">${FIELDS.map(([k, label, good]) => {
-        const d = ref && ref[k] != null && v[k] !== '' ? Number(v[k]) - Number(ref[k]) : null;
-        const col = d == null || d === 0 ? 'var(--muted)' : d * good > 0 ? 'var(--accent)' : 'var(--warn)';
-        return html`<label class="f">${label}<input class="inp" inputmode="decimal" value=${v[k]} onInput=${(e) => setV({ ...v, [k]: e.target.value.replace(',', '.') })} />
-          <span class="xs" style=${'color:' + col}>${d == null ? ' ' : d === 0 ? 'unverändert' : (d > 0 ? '+' : '−') + Math.abs(d).toFixed(k === 'bmr' || k === 'visz' ? 0 : 1) + ' seit ' + ref.date.split('-').reverse().slice(0, 2).join('.') + '.'}</span></label>`;
-      })}</div>
-      <button class="btn" onClick=${save}>Messung speichern</button>
-    </section>
-    <section class="card">
-      <span class="lbl">Energiebedarf</span>
-      <div class="stack small" style="gap:6px">
-        <div class="between"><span class="muted">Grundumsatz${last && last.bmr ? ' (Messung)' : last && last.kfa ? ' (aus KFA)' : ' (berechnet)'}</span><b>${fmt(en.bmr)} kcal</b></div>
-        <div class="between"><span class="muted">Gesamtbedarf inkl. Alltag & Training</span><b>${fmt(en.tdee)} kcal</b></div>
-        <div class="between"><span class="muted">Dein Tagesziel (${s.profile.goal === 'ab' ? 'Abnehmen' : s.profile.goal === 'halten' ? 'Halten' : 'Aufbau'})</span><b style="color:var(--accent)">${fmt(en.target)} kcal</b></div>
-        <div class="between"><span class="muted">Protein</span><b>${en.protein} g</b></div>
-        ${v.kfa ? html`<div class="between"><span class="muted">Fettfreie Masse</span><b>${(w * (1 - Number(v.kfa) / 100)).toFixed(1)} kg</b></div>` : null}
-      </div>
-    </section>
-    <section class="card" style="gap:2px">
-      <span class="lbl">Verlauf</span>
-      ${s.body.length ? s.body.slice().reverse().map((b) => html`<div class="between small" style="padding:8px 0;border-top:1px solid var(--line)">
-        <span style="font-weight:600">${b.date.split('-').reverse().join('.')}</span>
-        <span class="muted">${kgStr(b.gewicht)} kg${b.kfa ? ' · ' + b.kfa + ' %' : ''}${b.muskel ? ' · ' + b.muskel + ' kg Muskeln' : ''}</span>
-        <button class="x" style="width:30px;height:30px;font-size:14px" aria-label="Messung löschen" onClick=${() => { if (confirm('Messung vom ' + b.date + ' löschen?')) store.set({ body: store.get().body.filter((x) => x !== b) }); }}>×</button>
-      </div>`) : html`<${Empty}>Noch keine Messungen gespeichert.<//>`}
-    </section>
-    <section class="card">
-      <span class="lbl">Verbindungen</span>
-      <div class="small soft" style="line-height:1.5"><b>Unique (Gym):</b> keine offene Schnittstelle bekannt, deshalb manuelle Eingabe.<br/><b>Apple Health & Spotify:</b> folgen mit der nativen App-Version. Schritte und Schlaf trägst du bis dahin unter «Lebensqualität» ein.</div>
-    </section>
-  </main>`;
-}

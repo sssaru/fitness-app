@@ -3,6 +3,7 @@ import { Head } from '../components.js';
 import { Onboarding } from './onboarding.js';
 import { dayKey } from '../../core/dates.js';
 import { initialState } from '../../core/store.js';
+import { ShortcutGuide } from './health.js';
 
 export function Settings() {
   const s = store.get();
@@ -62,17 +63,18 @@ export function Settings() {
         <label class="f">Schrittziel<input class="inp" inputmode="numeric" value=${p.stepGoal || ''} onInput=${setP('stepGoal')} /></label>
       </div>
     </section>
+    <${ShortcutGuide} />
     <section class="card">
       <span class="lbl">Datensicherung</span>
       <p class="small soft" style="line-height:1.5">Alle Daten sind nur auf diesem iPhone gespeichert. Mach ab und zu ein Backup (z. B. in iCloud Drive über «In Dateien sichern»), damit nichts verloren geht, wenn du Safari-Daten löschst oder das Handy wechselst.</p>
       <button class="btn" onClick=${exportData}>Backup exportieren</button>
       <label class="btn ghost" style="cursor:pointer">Backup einspielen<input type="file" accept="application/json,.json" style="display:none" onChange=${importData} /></label>
-      <div class="xs muted">${s.sessions.length} Trainings · ${s.body.length} Messungen · ${Object.keys(s.life).length} Tageseinträge</div>
+      <div class="xs muted">${s.sessions.length} Trainings · ${s.body.length} Messungen · ${Object.keys(s.life).length} Tageseinträge · ${Object.keys(s.food || {}).length} Ernährungstage</div>
     </section>
     ${!standalone ? html`<section class="ios-hint"><b>Als App installieren:</b> In Safari unten auf «Teilen» tippen, dann «Zum Home-Bildschirm». Danach startet die App im Vollbild und funktioniert auch offline.</section>` : null}
     <section class="card">
       <span class="lbl">Über die App</span>
-      <p class="small soft" style="line-height:1.5">Version 1.0 · Web-App (PWA). Apple Health, Spotify-Steuerung, Push-Erinnerungen und Kalender-Import folgen mit der nativen Version.</p>
+      <p class="small soft" style="line-height:1.5">Version 1.1 · Web-App (PWA). Apple Health läuft über den Kurzbefehl oben. Automatische Synchronisation, Spotify-Steuerung, Push-Erinnerungen und Kalender-Import folgen mit der nativen Version.</p>
     </section>
     <button class="btn danger" onClick=${reset}>Alle Daten löschen</button>
   </main>`;

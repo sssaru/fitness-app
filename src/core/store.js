@@ -19,6 +19,9 @@ export function initialState() {
     todoDone: {}, // 'todoId|JJJJ-MM-TT' -> true
     life: {}, // 'JJJJ-MM-TT' -> { sleep, steps, water, mood, kcal, protein, rhr }
     seenLevels: {}, // Muskel -> zuletzt gesehenes Level (für Level-up)
+    food: {}, // 'JJJJ-MM-TT' -> [{ name, meal, grams, kcal, p, c, f, drink }]
+    myFoods: [], // eigene Lebensmittel
+    healthSetup: false, // Kurzbefehl schon einmal genutzt
   };
 }
 

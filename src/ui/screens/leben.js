@@ -3,7 +3,8 @@ import { Head, Ring, Stepper } from '../components.js';
 import { lifeScore, weekStats } from '../../core/analytics.js';
 import { addDays, dayKey, longDate, startOfWeek, WD_SHORT, weekday } from '../../core/dates.js';
 import { fmt } from '../../core/calc.js';
-import { getEnergy } from '../derived.js';
+import { getEnergy, dayLog } from '../derived.js';
+import { HealthPaste } from './health.js';
 
 export function Leben() {
   const s = store.get();
@@ -12,7 +13,10 @@ export function Leben() {
   const en = getEnergy(s);
   const ws = weekStats(s.sessions, startOfWeek(), s.custom);
   const p = s.profile;
-  const res = lifeScore({ log, energyTarget: en.target, protein: en.protein, weekCount: ws.count, weeklyGoal: p.weeklyGoal || 4, stepGoal: p.stepGoal || 10000, waterGoal: en.water });
+  const merged = dayLog(s, day);
+  const isTodayLS = day === dayKey() && new Date().getHours() < 20;
+  const hasDiary = ((s.food || {})[day] || []).length > 0;
+  const res = lifeScore({ partialDay: isTodayLS, log: { ...merged, water: merged.waterTotal || undefined }, energyTarget: en.target, protein: en.protein, weekCount: ws.count, weeklyGoal: p.weeklyGoal || 4, stepGoal: p.stepGoal || 10000, waterGoal: en.water });
   const set = (patch) => {
     const next = { ...log, ...patch };
     Object.keys(next).forEach((k) => { if (next[k] === '' || next[k] == null) delete next[k]; });
@@ -32,6 +36,7 @@ export function Leben() {
 
   return html`<main class="screen no-tab">
     <${Head} title="Lebensqualität" kicker=${isToday ? 'Heute' : longDate(new Date(day))} />
+    ${isToday ? html`<${HealthPaste} />` : null}
     <input type="date" class="inp" value=${day} max=${dayKey()} onInput=${(e) => e.target.value && setDay(e.target.value)} aria-label="Tag wählen" />
     <section class="card" style="flex-direction:row;align-items:center;gap:16px">
       <${Ring} pct=${res.score} size=${104} stroke=${10} label="Lebensqualität-Score"><text x="52" y="60" text-anchor="middle" fill="#F4F5F7" font-size="28" class="ring-text">${res.score}</text><//>
@@ -49,17 +54,18 @@ export function Leben() {
     </section>
 
     <div class="grid2">
-      <label class="card f">Schritte<input class="inp" inputmode="numeric" value=${log.steps || ''} placeholder=${'Ziel ' + fmt(p.stepGoal || 10000)} onInput=${(e) => set({ steps: num(e.target.value) })} /><span class="xs muted">aus der Health-App abschreiben</span></label>
+      <label class="card f">Schritte<input class="inp" inputmode="numeric" value=${log.steps || ''} placeholder=${'Ziel ' + fmt(p.stepGoal || 10000)} onInput=${(e) => set({ steps: num(e.target.value) })} /><span class="xs muted">${log.healthAt ? 'aus Apple Health' : 'oder per Kurzbefehl'}</span></label>
       <label class="card f">Ruhepuls<input class="inp" inputmode="numeric" value=${log.rhr || ''} placeholder="z. B. 58" onInput=${(e) => set({ rhr: num(e.target.value) })} /><span class="xs muted">optional</span></label>
-      <label class="card f">Kalorien gegessen<input class="inp" inputmode="numeric" value=${log.kcal || ''} placeholder=${'Ziel ' + fmt(en.target)} onInput=${(e) => set({ kcal: num(e.target.value) })} /></label>
-      <label class="card f">Protein (g)<input class="inp" inputmode="numeric" value=${log.protein || ''} placeholder=${'Ziel ' + en.protein} onInput=${(e) => set({ protein: num(e.target.value) })} /></label>
+      ${hasDiary ? html`<a href="#/ernaehrung" class="card press" style="grid-column:span 2;text-decoration:none;color:inherit;flex-direction:row;align-items:center"><div style="flex:1"><div class="lbl">Ernährung (aus Tagebuch)</div><div class="big">${fmt(merged.kcal)} / ${fmt(en.target)} kcal</div><div class="xs muted">Protein ${merged.protein} / ${en.protein} g</div></div><span class="muted">›</span></a>`
+        : html`<a href="#/ernaehrung" class="card press" style="grid-column:span 2;text-decoration:none;color:inherit;flex-direction:row;align-items:center"><div style="flex:1"><div class="lbl">Ernährung</div><div class="small soft">Noch nichts eingetragen. Im Ernährungstagebuch zählen sich die Kalorien automatisch.</div></div><span class="muted">›</span></a>`}
     </div>
 
     <section class="card">
       <div class="between"><span class="lbl">Wasser</span><span class="small muted">Ziel ${en.water} l</span></div>
-      <div class="between"><span class="huge">${(log.water || 0).toFixed(2).replace(/0$/, '')}<span class="small muted"> l</span></span>
+      <div class="between"><span class="huge">${(merged.waterTotal || 0).toFixed(2).replace(/0$/, '')}<span class="small muted"> l</span></span>
         <div class="row" style="gap:8px"><button class="btn ghost sm" onClick=${() => set({ water: Math.max(0, Math.round(((log.water || 0) - 0.25) * 100) / 100) })}>−</button><button class="btn sm" onClick=${() => set({ water: Math.round(((log.water || 0) + 0.25) * 100) / 100 })}>+ 0.25 l</button></div></div>
-      <div class="bar"><i style=${'width:' + Math.min(100, ((log.water || 0) / en.water) * 100) + '%'}></i></div>
+      <div class="bar"><i style=${'width:' + Math.min(100, ((merged.waterTotal || 0) / en.water) * 100) + '%'}></i></div>
+      ${merged.waterTotal > (log.water || 0) ? html`<div class="xs muted">inkl. ${(merged.waterTotal - (log.water || 0)).toFixed(2).replace(/0$/, '')} l Getränke aus dem Ernährungstagebuch</div>` : null}
     </section>
 
     <section class="card">

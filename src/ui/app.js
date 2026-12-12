@@ -6,7 +6,11 @@ import { Plan } from './screens/plan.js';
 import { Start, Workout } from './screens/workout.js';
 import { Progress } from './screens/progress.js';
 import { Jahr } from './screens/jahr.js';
-import { Muskeln, Kraft, Koerper } from './screens/body.js';
+import { Muskeln, Kraft } from './screens/body.js';
+import { Koerper } from './screens/koerper.js';
+import { Gesundheit } from './screens/gesundheit.js';
+import { Ernaehrung } from './screens/ernaehrung.js';
+import { Import } from './screens/health.js';
 import { Planer } from './screens/planer.js';
 import { Leben } from './screens/leben.js';
 import { Settings } from './screens/settings.js';
@@ -14,6 +18,7 @@ import { Settings } from './screens/settings.js';
 const ROUTES = {
   home: Home, plan: Plan, start: Start, workout: Workout, fortschritt: Progress, woche: Progress,
   jahr: Jahr, muskeln: Muskeln, kraft: Kraft, koerper: Koerper, planer: Planer, leben: Leben, einstellungen: Settings,
+  gesundheit: Gesundheit, ernaehrung: Ernaehrung, import: Import,
 };
 
 function App() {

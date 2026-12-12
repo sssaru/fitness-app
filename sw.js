@@ -1,5 +1,5 @@
 // Service Worker: speichert die App für die Offline-Nutzung. Wird von scripts/gen-sw.mjs erzeugt.
-const VERSION = '881b497573';
+const VERSION = 'd51a9c2515';
 const CACHE = 'fitness-' + VERSION;
 const FILES = [
  "./",
@@ -14,9 +14,12 @@ const FILES = [
  "./index.html",
  "./manifest.webmanifest",
  "./src/core/analytics.js",
+ "./src/core/bodycomp.js",
  "./src/core/calc.js",
  "./src/core/dates.js",
  "./src/core/exercises.js",
+ "./src/core/foods.js",
+ "./src/core/healthimport.js",
  "./src/core/programs.js",
  "./src/core/store.js",
  "./src/core/strength.js",
@@ -24,12 +27,17 @@ const FILES = [
  "./src/ui/anim-data.js",
  "./src/ui/app.js",
  "./src/ui/bodymap-svg.js",
+ "./src/ui/chart.js",
  "./src/ui/components.js",
  "./src/ui/derived.js",
  "./src/ui/lib.js",
  "./src/ui/screens/body.js",
+ "./src/ui/screens/ernaehrung.js",
+ "./src/ui/screens/gesundheit.js",
+ "./src/ui/screens/health.js",
  "./src/ui/screens/home.js",
  "./src/ui/screens/jahr.js",
+ "./src/ui/screens/koerper.js",
  "./src/ui/screens/leben.js",
  "./src/ui/screens/onboarding.js",
  "./src/ui/screens/plan.js",

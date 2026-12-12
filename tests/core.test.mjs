@@ -64,3 +64,46 @@ test('to-dos & leben & serie', () => {
   assert.ok(l.score >= 90, String(l.score));
   assert.equal(weekStreak([], 3), 0);
 });
+
+import { complete, rate, healthReport, METRICS, GROUPS } from '../src/core/bodycomp.js';
+import { FOODS, portionValues, dayTotals, searchFoods, fromOpenFoodFacts } from '../src/core/foods.js';
+import { parseHealth, applyHealth } from '../src/core/healthimport.js';
+
+test('körperanalyse', () => {
+  const m = complete({ gewicht: 80, kfa: 15, izw: 28, ezw: 17.4, smm: 37, visz: 6 }, profile);
+  assert.equal(m.bmi, 24.7);
+  assert.equal(m.fettKg, 12);
+  assert.equal(m.ffm, 68);
+  assert.equal(m.wasserL, 45.4);
+  assert.equal(m.ecw, 0.383);
+  assert.equal(rate('kfa', m, profile), 2);
+  assert.equal(rate('ecw', m, profile), 3);
+  assert.equal(rate('visz', m, profile), 2);
+  assert.equal(rate('leanArmR', { leanArmR: 4, leanArmL: 3.5 }, profile), 0);
+  for (const g of GROUPS) for (const k of g.keys) assert.ok(METRICS[k], k);
+  const h = healthReport({ profile, body: [{ date: '2026-12-10', ...m }], life: {}, weekCounts: [3, 3, 4, 2] });
+  assert.ok(h.healthAge < 27, String(h.healthAge));
+  assert.ok(h.score > 50);
+});
+
+test('ernährung', () => {
+  const hf = searchFoods('hafer', FOODS)[0];
+  assert.equal(hf.name, 'Haferflocken');
+  assert.equal(portionValues(hf, 50).kcal, 186);
+  const w = FOODS.find((f) => f.name === 'Wasser');
+  const t = dayTotals([{ ...portionValues(hf, 50), grams: 50 }, { ...portionValues(w, 500), grams: 500, drink: true }]);
+  assert.equal(t.kcal, 186);
+  assert.equal(t.waterMl, 500);
+  const off = fromOpenFoodFacts({ products: [{ code: '1', product_name: 'Test', brands: 'X', nutriments: { 'energy-kcal_100g': 100, proteins_100g: 5 } }] });
+  assert.equal(off[0].kcal, 100);
+});
+
+test('health-import', () => {
+  const v = parseHealth('FITAPP;steps=8432;weight=78,1 kg;sleep=432');
+  assert.deepEqual(v, { steps: 8432, weight: 78.1, sleep: 7.2 });
+  assert.equal(parseHealth('hallo'), null);
+  const st = { ...initialState(), profile };
+  const patch = applyHealth(st, v, '2026-12-12');
+  assert.equal(patch.life['2026-12-12'].steps, 8432);
+  assert.equal(patch.body[0].gewicht, 78.1);
+});
